@@ -12,14 +12,15 @@ I started this project because I found the WinGet catalogue hard to browse. I wa
 
 ## Download
 
-- **Portable ZIP** — Extract the entire archive and open `WinGetCatalogue.exe`. Keep the extracted files together. [Download for Windows 11 x64](https://github.com/patricks77/WinGetCatalogue/releases/download/v0.1.4/WinGetCatalogue-0.1.4-win-x64-portable.zip)
-- **MSI** — Run the installer, then open **WinGetCatalogue** from the Start menu. [Download for Windows 11 x64](https://github.com/patricks77/WinGetCatalogue/releases/download/v0.1.4/WinGetCatalogue-0.1.4-win-x64.msi)
-- **Source code** — Download the Visual Studio solution and installer project from the [v0.1.4 release](https://github.com/patricks77/WinGetCatalogue/releases/tag/v0.1.4).
+- **Portable ZIP** — Extract the entire archive and open `WinGetCatalogue.exe`. Keep the extracted files together. [Download for Windows 11 x64](https://github.com/patricks77/WinGetCatalogue/releases/download/v0.1.5/WinGetCatalogue-0.1.5-win-x64-portable.zip)
+- **MSI** — Run the installer, then open **WinGetCatalogue** from the Start menu. [Download for Windows 11 x64](https://github.com/patricks77/WinGetCatalogue/releases/download/v0.1.5/WinGetCatalogue-0.1.5-win-x64.msi)
+- **Source code** — Download the Visual Studio solution and installer project from the [v0.1.5 release](https://github.com/patricks77/WinGetCatalogue/releases/tag/v0.1.5).
 
 Both builds include .NET and the Windows App SDK runtime. The app stores its cache and reports in `%LOCALAPPDATA%\WinGetCatalogue`. Windows or your organization’s policy may warn about or block the unsigned builds. If your PC needs the Visual C++ runtime, download the x64 redistributable. [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist)
 
 ## What you can do
 
+- Choose **English** or **Français** from the language selector. WinGetCatalogue remembers your choice. Package names and publisher-provided descriptions keep their original language.
 - Browse a grid of apps organized into categories and subcategories, including Internet, Multimedia, Office & productivity, Creative, Development, and Games.
 - Search by name, publisher, alias, or WinGet package ID while keeping your category and subcategory filters.
 - Open an app family to see its individual packages. Each package has its own WinGet ID and installation command.
@@ -62,6 +63,7 @@ For installation, installed inventory, and updates, the app needs WinGet from Mi
 | Area | Files |
 | --- | --- |
 | WinUI views and interactions | `MainPage.xaml`, `MainPage.xaml.cs` |
+| Interface languages | `AppLanguage.cs`, `Data/ui-fr.json` |
 | Index refresh and package details | `CatalogSource.cs`, `WinGetDetails.cs`, `PackageDetailsCache.cs` |
 | Search, grouping, and categories | `SoftwareCatalog.cs`, `CatalogApplication.cs`, `CatalogCategory.cs`, `CatalogSubcategory.cs` |
 | Installed inventory and WinGet commands | `InstalledSoftware.cs`, `WinGetCommand.cs` |

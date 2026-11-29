@@ -10,8 +10,10 @@ namespace WinGetCatalogue;
 
 public sealed record InstalledSoftware(string Name, string Id, string InstalledVersion, string? AvailableVersion, bool UpdateAvailable, string Source = "winget")
 {
-    public string InstalledLabel => $"Installed: {InstalledVersion}";
-    public string UpdateLabel => UpdateAvailable ? $"Update: {AvailableVersion} · {Source}" : $"No update detected · {Source}";
+    public string InstalledLabel => AppLanguage.Format("Installed: {0}", InstalledVersion);
+    public string UpdateLabel => UpdateAvailable
+        ? AppLanguage.Format("Update: {0} · {1}", AvailableVersion, Source)
+        : AppLanguage.Format("No update detected · {0}", Source);
 
     internal bool SamePackage(InstalledSoftware item) =>
         Id.Equals(item.Id, StringComparison.OrdinalIgnoreCase) &&

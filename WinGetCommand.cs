@@ -87,13 +87,13 @@ internal static partial class WinGetCommand
 
     internal static string? GetSourceFailureMessage(int exitCode) => unchecked((uint)exitCode) switch
     {
-        0x8A150046 => "Open WinGet and accept the source agreements, then try again.",
-        0x8A150012 or 0x8A150015 => "Check the configured sources with winget source list, then try again.",
+        0x8A150046 => AppLanguage.Text("Open WinGet and accept the source agreements, then try again."),
+        0x8A150012 or 0x8A150015 => AppLanguage.Text("Check the configured sources with winget source list, then try again."),
         _ => null,
     };
 
     internal static string GetFailureMessage(int exitCode) => GetSourceFailureMessage(exitCode) ??
-        $"WinGet exited with code 0x{exitCode:X8}.";
+        AppLanguage.Format("WinGet exited with code 0x{0:X8}.", exitCode);
 
     internal static bool WasPackageInUse(int exitCode, IEnumerable<string> log) =>
         unchecked((uint)exitCode) == PackagesInUse || log.Any(line =>
@@ -160,7 +160,7 @@ internal static partial class WinGetCommand
         string wingetPath = ExecutablePath;
         if (!File.Exists(wingetPath))
         {
-            throw new FileNotFoundException("WinGet was not found. Install or update Microsoft App Installer, then try again.");
+            throw new FileNotFoundException(AppLanguage.Text("WinGet was not found. Install or update Microsoft App Installer, then try again."));
         }
 
         var startInfo = new ProcessStartInfo
@@ -178,7 +178,7 @@ internal static partial class WinGetCommand
         }
 
         return Process.Start(startInfo)
-            ?? throw new InvalidOperationException("The WinGet process could not be started.");
+            ?? throw new InvalidOperationException(AppLanguage.Text("The WinGet process could not be started."));
     }
 
     // Reject IDs that could alter the intended command arguments.

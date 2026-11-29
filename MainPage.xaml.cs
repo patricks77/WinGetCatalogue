@@ -15,7 +15,7 @@ public sealed partial class MainPage : Page
 {
     private static readonly Uri AppInstallerStoreUri = new("ms-windows-store://pdp/?ProductId=9NBLGGH4NNS1");
     private static readonly Uri AppInstallerHelpUri = new("https://learn.microsoft.com/windows/msix/app-installer/install-update-app-installer");
-    private const string WinGetSetupMessage = "Install or update Microsoft App Installer to use WinGet for installations and updates.";
+    private static string WinGetSetupMessage => AppLanguage.Text("Install or update Microsoft App Installer to use WinGet for installations and updates.");
     private readonly CatalogSource _source = new();
     private readonly DispatcherTimer _refreshTimer = new() { Interval = TimeSpan.FromHours(1) };
     private readonly WinGetDetails _details = new();
@@ -50,10 +50,12 @@ public sealed partial class MainPage : Page
     public MainPage()
     {
         InitializeComponent();
+        Language = AppLanguage.Current;
+        LanguagePicker.SelectedIndex = AppLanguage.Current == "fr-CA" ? 1 : 0;
 
         CategoryNavigation.MenuItems.Add(new NavigationViewItem
         {
-            Content = "Installed software",
+            Content = AppLanguage.Text("Installed software"),
             Tag = "installed",
             Icon = new SymbolIcon(Symbol.Download),
         });
@@ -61,7 +63,7 @@ public sealed partial class MainPage : Page
         {
             CategoryNavigation.MenuItems.Add(new NavigationViewItem
             {
-                Content = category.Name,
+                Content = category.DisplayName,
                 Tag = category,
                 Icon = new FontIcon { Glyph = category.Glyph, FontSize = 16 },
             });
@@ -78,11 +80,31 @@ public sealed partial class MainPage : Page
         _refreshTimer.Tick += async (_, _) => await RefreshCatalogAsync();
     }
 
+    private void LanguagePicker_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (sender is not ComboBox picker || picker.SelectedItem is not ComboBoxItem { Tag: string language } ||
+            language == AppLanguage.Current) return;
+
+        // Keep the page that owns a running installation or upgrade attached until it finishes.
+        if (_upgradeRunning || _installations.Count > 0)
+        {
+            picker.SelectedIndex = AppLanguage.Current == "fr-CA" ? 1 : 0;
+            return;
+        }
+
+        // Replace the page after WinUI finishes dispatching the selection event.
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (IsLoaded && AppLanguage.Select(language))
+                ((App)Application.Current).ReloadCatalogue();
+        });
+    }
+
     private async void MainPage_Loaded(object sender, RoutedEventArgs args)
     {
         _ = RefreshWinGetAvailabilityAsync();
         CategoryNavigation.SelectedItem ??= CategoryNavigation.MenuItems[1];
-        CategoryHeading.Text = _category.Name;
+        CategoryHeading.Text = _category.DisplayName;
 
         if (_catalog is null)
         {
@@ -157,8 +179,8 @@ public sealed partial class MainPage : Page
                 opened = await TryOpenAppInstallerUriAsync(AppInstallerHelpUri);
             _checkingAfterInstaller = opened;
             WinGetSetup.Message = DetailWinGetSetup.Message = opened
-                ? "After installing or updating App Installer, return here and select Check again if needed."
-                : "Could not open App Installer. Open Microsoft Store and search for Microsoft App Installer.";
+                ? AppLanguage.Text("After installing or updating App Installer, return here and select Check again if needed.")
+                : AppLanguage.Text("Could not open App Installer. Open Microsoft Store and search for Microsoft App Installer.");
         }
         finally
         {
@@ -197,8 +219,8 @@ public sealed partial class MainPage : Page
         RefreshProgress.IsActive = true;
         RefreshProgress.Visibility = Visibility.Visible;
         CatalogScope.Text = _catalog is null
-            ? "Loading the WinGet community source…"
-            : $"{GetCatalogScope(_catalog)} · Refreshing…";
+            ? AppLanguage.Text("Loading the WinGet community source…")
+            : AppLanguage.Format("{0} · Refreshing…", GetCatalogScope(_catalog));
 
         try
         {
@@ -217,8 +239,8 @@ public sealed partial class MainPage : Page
         {
             Debug.WriteLine(exception);
             CatalogScope.Text = _catalog is null
-                ? "Catalogue unavailable. Check your connection and select Refresh."
-                : $"{GetCatalogScope(_catalog)} · Refresh unavailable. Showing the local copy.";
+                ? AppLanguage.Text("Catalogue unavailable. Check your connection and select Refresh.")
+                : AppLanguage.Format("{0} · Refresh unavailable. Showing the local copy.", GetCatalogScope(_catalog));
         }
         finally
         {
@@ -230,9 +252,10 @@ public sealed partial class MainPage : Page
     }
 
     private static string GetCatalogScope(SoftwareCatalog catalog) =>
-        $"WinGet community source · {FormatCount(catalog.Entries.Length)} packages · index from {catalog.PublishedAt.ToLocalTime().ToString("d MMMM yyyy, HH:mm", SoftwareCatalog.Culture)}";
+        AppLanguage.Format("WinGet community source · {0} packages · index from {1}",
+            FormatCount(catalog.Entries.Length), catalog.PublishedAt.ToLocalTime().ToString("g", AppLanguage.Culture));
 
-    private static string FormatCount(int count) => count.ToString("N0", SoftwareCatalog.Culture);
+    private static string FormatCount(int count) => count.ToString("N0", AppLanguage.Culture);
 
     private void StartBackgroundFill()
     {
@@ -275,7 +298,8 @@ public sealed partial class MainPage : Page
 
     private void AdjustInstalledMargin()
     {
-        InstalledView.Margin = new Thickness(CategoryNavigation.IsPaneOpen ? 250 : 72, 20, 24, 20);
+        double left = CategoryNavigation.IsPaneOpen ? CategoryNavigation.OpenPaneLength + 20 : 72;
+        InstalledView.Margin = new Thickness(left, 20, 24, 20);
     }
 
     private async void InstalledRefresh_Click(object sender, RoutedEventArgs args) => await RefreshInstalledAsync();
@@ -299,11 +323,11 @@ public sealed partial class MainPage : Page
             do
             {
                 _installedRefreshPending = false;
-                InstalledStatus.Text = "Checking installed software and updates…";
+                InstalledStatus.Text = AppLanguage.Text("Checking installed software and updates…");
                 if (!_winGetAvailable && !await RefreshWinGetAvailabilityAsync())
                 {
                     _installedNeedsRefresh = true;
-                    InstalledStatus.Text = "WinGet is needed to read installed software and available updates.";
+                    InstalledStatus.Text = AppLanguage.Text("WinGet is needed to read installed software and available updates.");
                     break;
                 }
                 try
@@ -321,11 +345,11 @@ public sealed partial class MainPage : Page
                     DiagnosticLog.Write("Installed inventory refresh failed", exception);
                     _installedNeedsRefresh = true;
                     InstalledStatus.Text = await RefreshWinGetAvailabilityAsync()
-                        ? $"Unable to read installed software: {exception.Message}"
-                        : "WinGet is needed to read installed software and available updates.";
+                        ? AppLanguage.Format("Unable to read installed software: {0}", exception.Message)
+                        : AppLanguage.Text("WinGet is needed to read installed software and available updates.");
                     if (_selectedInstalled is not null)
                     {
-                        InstalledDetailUpdate.Text = "Update status could not be refreshed.";
+                        InstalledDetailUpdate.Text = AppLanguage.Text("Update status could not be refreshed.");
                         InstalledDialog.IsPrimaryButtonEnabled = false;
                     }
                 }
@@ -350,8 +374,9 @@ public sealed partial class MainPage : Page
             (item.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
              item.Id.Contains(query, StringComparison.OrdinalIgnoreCase))).ToArray();
         InstalledList.ItemsSource = results;
-        InstalledStatus.Text = $"{FormatCount(results.Length)} shown · {FormatCount(_installed.Length)} installed · {FormatCount(_installed.Count(item => item.UpdateAvailable))} updates available";
-        if (_installedWarning is not null) InstalledStatus.Text += $"\nSource unavailable: {_installedWarning}";
+        InstalledStatus.Text = AppLanguage.Format("{0} shown · {1} installed · {2} updates available",
+            FormatCount(results.Length), FormatCount(_installed.Length), FormatCount(_installed.Count(item => item.UpdateAvailable)));
+        if (_installedWarning is not null) InstalledStatus.Text += "\n" + AppLanguage.Format("Source unavailable: {0}", _installedWarning);
     }
 
     private async void InstalledList_ItemClick(object sender, ItemClickEventArgs args)
@@ -405,8 +430,8 @@ public sealed partial class MainPage : Page
         }
 
         _selectedInstalled = selected with { AvailableVersion = null, UpdateAvailable = false };
-        InstalledDetailVersion.Text = "Installed version could not be confirmed.";
-        InstalledDetailUpdate.Text = "Update status unavailable.";
+        InstalledDetailVersion.Text = AppLanguage.Text("Installed version could not be confirmed.");
+        InstalledDetailUpdate.Text = AppLanguage.Text("Update status unavailable.");
         InstalledDialog.IsPrimaryButtonEnabled = false;
     }
 
@@ -418,12 +443,13 @@ public sealed partial class MainPage : Page
         var verified = _installedNeedsRefresh ? null : upgrade.FindInstalledUpdate(_installed);
         InstalledDetailStatus.Severity = verified is null ? InfoBarSeverity.Warning : InfoBarSeverity.Success;
         if (verified is not null)
-            InstalledDetailStatus.Message = $"Installed version {verified.InstalledVersion} confirmed.";
+            InstalledDetailStatus.Message = AppLanguage.Format("Installed version {0} confirmed.", verified.InstalledVersion);
         else if (upgrade.PackageInUse)
-            InstalledDetailStatus.Message = $"Windows reports that {selected.Name} is still in use (0x80073D02). " +
-                "Exit the app and its background tasks, then select Check again. Retry if the old version is still installed.";
+            InstalledDetailStatus.Message = AppLanguage.Format(
+                "Windows reports that {0} is still in use (0x80073D02). Exit the app and its background tasks, then select Check again. Retry if the old version is still installed.",
+                selected.Name);
         else if (upgrade.ExitCode == 0)
-            InstalledDetailStatus.Message = "The new installed version is still unconfirmed. Check again after the installer finishes.";
+            InstalledDetailStatus.Message = AppLanguage.Text("The new installed version is still unconfirmed. Check again after the installer finishes.");
         else
             InstalledDetailStatus.Message = WinGetCommand.GetFailureMessage(upgrade.ExitCode);
         InstalledCheckVersion.Visibility = verified is null ? Visibility.Visible : Visibility.Collapsed;
@@ -458,8 +484,8 @@ public sealed partial class MainPage : Page
         {
             InstalledDetailStatus.Severity = InfoBarSeverity.Informational;
             InstalledDetailStatus.Message = close is null
-                ? "Checking whether the app is running…"
-                : $"Closing {item.Name}…";
+                ? AppLanguage.Text("Checking whether the app is running…")
+                : AppLanguage.Format("Closing {0}…", item.Name);
             InstalledDetailStatus.IsOpen = true;
 
             bool closed = close is null || await RunningInstalledApplication.ForceCloseAsync(close);
@@ -472,9 +498,8 @@ public sealed partial class MainPage : Page
             {
                 InstalledDetailStatus.Severity = InfoBarSeverity.Warning;
                 InstalledDetailStatus.Message = running.Length > 0
-                    ? $"{item.Name} is running. Close the app, including its background tasks, then select Update with WinGet again. " +
-                        "Force closing stops matched background tasks and can lose unsaved changes."
-                    : $"Windows could not confirm that {item.Name} closed. Close it yourself and retry the update.";
+                    ? AppLanguage.Format("{0} is running. Close the app, including its background tasks, then select Update with WinGet again. Force closing stops matched background tasks and can lose unsaved changes.", item.Name)
+                    : AppLanguage.Format("Windows could not confirm that {0} closed. Close it yourself and retry the update.", item.Name);
                 if (running.Length > 0)
                 {
                     _blockedUpgrade = (item, running);
@@ -487,7 +512,7 @@ public sealed partial class MainPage : Page
             using var process = WinGetCommand.StartUpgrade(item.Id, item.Source);
             int processId = process.Id;
             InstalledDetailStatus.Severity = InfoBarSeverity.Informational;
-            InstalledDetailStatus.Message = "Follow the update in the WinGet window.";
+            InstalledDetailStatus.Message = AppLanguage.Text("Follow the update in the WinGet window.");
             InstalledDetailStatus.IsOpen = true;
             await process.WaitForExitAsync();
             int exitCode = process.ExitCode;
@@ -499,7 +524,7 @@ public sealed partial class MainPage : Page
             if (_selectedInstalled is { } current && item.SamePackage(current))
             {
                 InstalledDetailStatus.Severity = InfoBarSeverity.Informational;
-                InstalledDetailStatus.Message = "Checking the installed version…";
+                InstalledDetailStatus.Message = AppLanguage.Text("Checking the installed version…");
                 InstalledDetailStatus.IsOpen = true;
             }
             await RefreshInstalledAsync(afterChange: true);
@@ -519,7 +544,7 @@ public sealed partial class MainPage : Page
             if (_selectedInstalled is { } selected && item.SamePackage(selected))
             {
                 InstalledDetailStatus.Severity = InfoBarSeverity.Informational;
-                InstalledDetailStatus.Message = "Administrator approval was cancelled. The update did not start.";
+                InstalledDetailStatus.Message = AppLanguage.Text("Administrator approval was cancelled. The update did not start.");
                 InstalledDetailStatus.IsOpen = true;
             }
         }
@@ -531,7 +556,7 @@ public sealed partial class MainPage : Page
             {
                 InstalledDetailStatus.Severity = InfoBarSeverity.Error;
                 InstalledDetailStatus.Message = available ? exception.Message
-                    : "WinGet is unavailable. Close this dialog to open App Installer.";
+                    : AppLanguage.Text("WinGet is unavailable. Close this dialog to open App Installer.");
                 InstalledDetailStatus.IsOpen = true;
             }
         }
@@ -569,7 +594,7 @@ public sealed partial class MainPage : Page
             return;
         }
 
-        CategoryHeading.Text = _category.Name;
+        CategoryHeading.Text = _category.DisplayName;
         var results = _catalog.Search(_category.Key, SearchBox.Text, _subcategory.Key);
         SoftwareGrid.ItemsSource = results;
         SoftwareGrid.Visibility = results.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -587,7 +612,7 @@ public sealed partial class MainPage : Page
             });
         }
 
-        string count = results.Length == 1 ? "1 application" : $"{FormatCount(results.Length)} applications";
+        string count = results.Length == 1 ? AppLanguage.Text("1 application") : AppLanguage.Format("{0} applications", FormatCount(results.Length));
         if (ResultCount.Text != count)
         {
             ResultCount.Text = count;
@@ -748,12 +773,12 @@ public sealed partial class MainPage : Page
         bool showMatch = search.IsEmpty && preferred is not null;
         FamilyMatchingPackage.Visibility = showMatch ? Visibility.Visible : Visibility.Collapsed;
         if (showMatch)
-            FamilyMatchingPackage.Text = $"Matches your search or filter: {preferred!.Name} ({preferred.Id})";
+            FamilyMatchingPackage.Text = AppLanguage.Format("Matches your search or filter: {0} ({1})", preferred!.Name, preferred.Id);
         FamilyPackageCount.Text = results.Length switch
         {
-            0 => "No packages found",
-            1 => "1 WinGet package",
-            _ => $"{FormatCount(results.Length)} WinGet packages",
+            0 => AppLanguage.Text("No packages found"),
+            1 => AppLanguage.Text("1 WinGet package"),
+            _ => AppLanguage.Format("{0} WinGet packages", FormatCount(results.Length)),
         };
         FamilyPackages.Visibility = results.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -784,7 +809,7 @@ public sealed partial class MainPage : Page
 
     private async Task<ContentDialogResult> ShowPackageDetailAsync(CatalogEntry entry, bool canReturnToFamily)
     {
-        SoftwareDialog.SecondaryButtonText = canReturnToFamily ? "Back to packages" : "";
+        SoftwareDialog.SecondaryButtonText = canReturnToFamily ? AppLanguage.Text("Back to packages") : "";
         _openEntry = entry;
         SoftwareDialog.Title = entry.Name;
         DetailCategory.Text = entry.Classification;
@@ -797,10 +822,10 @@ public sealed partial class MainPage : Page
         DetailGlyph.Visibility = Visibility.Visible;
         DetailIcon.Source = null;
         DetailId.Text = entry.Id;
-        DetailPublisher.Text = entry.Publisher ?? "Loading publisher…";
-        DetailDescription.Text = "Loading description…";
+        DetailPublisher.Text = entry.Publisher ?? AppLanguage.Text("Loading publisher…");
+        DetailDescription.Text = AppLanguage.Text("Loading description…");
         bool validId = WinGetCommand.IsValidId(entry.Id);
-        DetailCommand.Text = validId ? WinGetCommand.GetCommand(entry.Id) : "Command unavailable for this ID.";
+        DetailCommand.Text = validId ? WinGetCommand.GetCommand(entry.Id) : AppLanguage.Text("Command unavailable for this ID.");
         CopyCommandButton.IsEnabled = validId;
         DetailStatus.IsOpen = false;
         ReportFailureButton.Visibility = Visibility.Collapsed;
@@ -859,11 +884,11 @@ public sealed partial class MainPage : Page
 
         string? alias = entry.PublisherAliases.FirstOrDefault();
         DetailPublisher.Text = details?.Publisher ?? entry.Publisher ??
-            (alias is null ? "Publisher unavailable." : $"{alias} (indexed name)");
+            (alias is null ? AppLanguage.Text("Publisher unavailable.") : AppLanguage.Format("{0} (indexed name)", alias));
         if (ContainsHan(entry.Name) && !string.IsNullOrWhiteSpace(details?.Name) && !ContainsHan(details.Name))
             SoftwareDialog.Title = details.Name;
         DetailDescription.Text = details?.Description ?? entry.Description ??
-            (unavailable ? "Description temporarily unavailable." : "No description available.");
+            (unavailable ? AppLanguage.Text("Description temporarily unavailable.") : AppLanguage.Text("No description available."));
 
         if (details?.Icon is null) return;
         try
@@ -906,7 +931,7 @@ public sealed partial class MainPage : Page
     {
         if (_openEntry is not { } entry || CategoryReportSuggestion.SelectedItem is not CatalogCategory suggestion)
         {
-            CategoryReportFeedback.Text = "Choose a suggested category first.";
+            CategoryReportFeedback.Text = AppLanguage.Text("Choose a suggested category first.");
             return null;
         }
         return CategoryIssueReport.Create(entry, suggestion, CategoryReportComment.Text);
@@ -918,12 +943,12 @@ public sealed partial class MainPage : Page
         try
         {
             string path = await report.SaveAsync();
-            CategoryReportFeedback.Text = $"Report saved locally: {path}. Share it with the maintainers.";
+            CategoryReportFeedback.Text = AppLanguage.Format("Report saved locally: {0}. Share it with the maintainers.", path);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             Debug.WriteLine(exception);
-            CategoryReportFeedback.Text = "Unable to save the report. You can copy it instead.";
+            CategoryReportFeedback.Text = AppLanguage.Text("Unable to save the report. You can copy it instead.");
         }
     }
 
@@ -933,12 +958,12 @@ public sealed partial class MainPage : Page
         try
         {
             CopyToClipboard(report.ToReportText());
-            CategoryReportFeedback.Text = "Report copied. Share it with the maintainers.";
+            CategoryReportFeedback.Text = AppLanguage.Text("Report copied. Share it with the maintainers.");
         }
         catch (Exception exception) when (exception.HResult == unchecked((int)0x800401D0))
         {
             Debug.WriteLine(exception);
-            CategoryReportFeedback.Text = "Clipboard busy. Please try again.";
+            CategoryReportFeedback.Text = AppLanguage.Text("Clipboard busy. Please try again.");
         }
     }
 
@@ -949,12 +974,12 @@ public sealed partial class MainPage : Page
             Directory.CreateDirectory(CategoryIssueReport.ReportsDirectory);
             var folder = await Windows.Storage.StorageFolder.GetFolderFromPathAsync(CategoryIssueReport.ReportsDirectory);
             if (!await Windows.System.Launcher.LaunchFolderAsync(folder))
-                CategoryReportFeedback.Text = "Unable to open the reports folder.";
+                CategoryReportFeedback.Text = AppLanguage.Text("Unable to open the reports folder.");
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
         {
             Debug.WriteLine(exception);
-            CategoryReportFeedback.Text = "Unable to open the reports folder.";
+            CategoryReportFeedback.Text = AppLanguage.Text("Unable to open the reports folder.");
         }
     }
 
@@ -963,11 +988,11 @@ public sealed partial class MainPage : Page
         try
         {
             CopyToClipboard(DetailCommand.Text);
-            ShowDetailStatus("Command copied", "You can paste it into PowerShell.", InfoBarSeverity.Success);
+            ShowDetailStatus(AppLanguage.Text("Command copied"), AppLanguage.Text("You can paste it into PowerShell."), InfoBarSeverity.Success);
         }
         catch (Exception exception) when (exception.HResult == unchecked((int)0x800401D0))
         {
-            ShowDetailStatus("Clipboard busy", "Try again or select the command to copy it.", InfoBarSeverity.Warning);
+            ShowDetailStatus(AppLanguage.Text("Clipboard busy"), AppLanguage.Text("Try again or select the command to copy it."), InfoBarSeverity.Warning);
         }
     }
 
@@ -987,7 +1012,7 @@ public sealed partial class MainPage : Page
             DateTime startedUtc = DateTime.UtcNow;
             using var process = WinGetCommand.StartInstallation(entry.Id);
             int processId = process.Id;
-            ShowDetailStatus("WinGet started", "Follow the installation in the command window.", InfoBarSeverity.Informational);
+            ShowDetailStatus(AppLanguage.Text("WinGet started"), AppLanguage.Text("Follow the installation in the command window."), InfoBarSeverity.Informational);
             await process.WaitForExitAsync();
             if (WinGetIssueReport.IsReportable(process.ExitCode))
             {
@@ -998,7 +1023,7 @@ public sealed partial class MainPage : Page
             {
                 if (process.ExitCode == 0)
                 {
-                    ShowDetailStatus("WinGet finished", "WinGet reported that the operation succeeded.", InfoBarSeverity.Success);
+                    ShowDetailStatus(AppLanguage.Text("WinGet finished"), AppLanguage.Text("WinGet reported that the operation succeeded."), InfoBarSeverity.Success);
                 }
                 else
                 {
@@ -1017,7 +1042,7 @@ public sealed partial class MainPage : Page
         {
             DiagnosticLog.Write($"Windows elevation cancelled for installation {entry.Id}");
             if (_openEntry?.Id == entry.Id)
-                ShowDetailStatus("Installation cancelled", "Administrator approval was cancelled. WinGet did not start.",
+                ShowDetailStatus(AppLanguage.Text("Installation cancelled"), AppLanguage.Text("Administrator approval was cancelled. WinGet did not start."),
                     InfoBarSeverity.Informational);
         }
         catch (Exception exception) when (exception is FileNotFoundException or Win32Exception or InvalidOperationException)
@@ -1025,7 +1050,7 @@ public sealed partial class MainPage : Page
             bool available = await RefreshWinGetAvailabilityAsync();
             if (available && _openEntry?.Id == entry.Id)
             {
-                ShowDetailStatus("Unable to start WinGet", exception.Message, InfoBarSeverity.Error);
+                ShowDetailStatus(AppLanguage.Text("Unable to start WinGet"), exception.Message, InfoBarSeverity.Error);
             }
         }
         finally
@@ -1041,7 +1066,7 @@ public sealed partial class MainPage : Page
     private void ShowInstallationFailure(int exitCode)
     {
         ReportFailureButton.Visibility = WinGetIssueReport.IsReportable(exitCode) ? Visibility.Visible : Visibility.Collapsed;
-        ShowDetailStatus("WinGet exited with an error", WinGetCommand.GetFailureMessage(exitCode), InfoBarSeverity.Warning);
+        ShowDetailStatus(AppLanguage.Text("WinGet exited with an error"), WinGetCommand.GetFailureMessage(exitCode), InfoBarSeverity.Warning);
     }
 
     private void ReportFailure_Click(object sender, RoutedEventArgs args)
@@ -1084,11 +1109,11 @@ public sealed partial class MainPage : Page
         try
         {
             CopyToClipboard(ReportFieldValue.Text);
-            ReportFeedback.Text = "Field copied.";
+            ReportFeedback.Text = AppLanguage.Text("Field copied.");
         }
         catch (Exception exception) when (exception.HResult == unchecked((int)0x800401D0))
         {
-            ReportFeedback.Text = "Clipboard busy. Try again or select the text to copy it.";
+            ReportFeedback.Text = AppLanguage.Text("Clipboard busy. Try again or select the text to copy it.");
         }
     }
 
@@ -1106,17 +1131,17 @@ public sealed partial class MainPage : Page
             CopyToClipboard(draft.GetClipboardText());
             bool opened = await Windows.System.Launcher.LaunchUriAsync(draft.FormUri);
             ReportFeedback.Text = opened
-                ? "Report copied. The title is filled in on the GitHub form."
-                : "Report copied. Windows could not open the GitHub form.";
+                ? AppLanguage.Text("Report copied. The title is filled in on the GitHub form.")
+                : AppLanguage.Text("Report copied. Windows could not open the GitHub form.");
         }
         catch (Exception exception) when (exception.HResult == unchecked((int)0x800401D0))
         {
-            ReportFeedback.Text = "Clipboard busy. Try again.";
+            ReportFeedback.Text = AppLanguage.Text("Clipboard busy. Try again.");
         }
         catch (Exception exception)
         {
             Debug.WriteLine(exception);
-            ReportFeedback.Text = "Unable to open the GitHub form.";
+            ReportFeedback.Text = AppLanguage.Text("Unable to open the GitHub form.");
         }
         finally
         {

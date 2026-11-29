@@ -5,6 +5,8 @@ namespace WinGetCatalogue;
 
 public sealed partial record CatalogCategory(string Key, string Name, string Glyph)
 {
+    public string DisplayName => AppLanguage.Text(Name);
+
     internal static readonly CatalogCategory All = new("", "All software", "\uE8A9");
     private static readonly CatalogCategory Other = new("autres", "Other software", "\uE9CE");
 

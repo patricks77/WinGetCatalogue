@@ -73,25 +73,32 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <InfoBar x:Name="WinGetSetup" Margin="16,8,16,0" Severity="Warning" IsClosable="False"
-                 Title="WinGet unavailable">
+        <InfoBar x:Name="WinGetSetup" Grid.Row="1" Margin="16,8,16,0" Severity="Warning" IsClosable="False"
+                 Title="{StaticResource UiWinGetunavailable}">
             <InfoBar.Content>
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button x:Name="OpenAppInstaller" Content="Open App Installer" Click="OpenAppInstaller_Click" />
-                    <Button x:Name="CheckWinGet" Content="Check again" Click="CheckWinGet_Click" />
+                    <Button x:Name="OpenAppInstaller" Content="{StaticResource UiOpenAppInstaller}" Click="OpenAppInstaller_Click" />
+                    <Button x:Name="CheckWinGet" Content="{StaticResource UiCheckagain}" Click="CheckWinGet_Click" />
                 </StackPanel>
             </InfoBar.Content>
         </InfoBar>
-        <NavigationView x:Name="CategoryNavigation" Grid.Row="1"
-                        AutomationProperties.Name="Software categories"
+        <ComboBox x:Name="LanguagePicker" Grid.Row="0" HorizontalAlignment="Right" Margin="16,8"
+                  AutomationProperties.Name="{StaticResource UiLanguage}"
+                  SelectionChanged="LanguagePicker_SelectionChanged">
+            <ComboBoxItem Tag="en-US" Content="English" />
+            <ComboBoxItem Tag="fr-CA" Content="Français" />
+        </ComboBox>
+        <NavigationView x:Name="CategoryNavigation" Grid.Row="2"
+                        AutomationProperties.Name="{StaticResource UiSoftwarecategories}"
                         IsBackButtonVisible="Collapsed"
                         IsSettingsVisible="False"
                         IsPaneToggleButtonVisible="True"
                         CompactModeThresholdWidth="640"
                         ExpandedModeThresholdWidth="880"
-                        OpenPaneLength="230"
+                        OpenPaneLength="256"
                         PaneDisplayMode="Auto"
                         SelectionChanged="CategoryNavigation_SelectionChanged">
             <Grid x:Name="CatalogView" MaxWidth="1320" Padding="24,16,24,12" RowSpacing="14">
@@ -106,15 +113,15 @@
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1" CornerRadius="12" Padding="22,16">
                     <StackPanel Spacing="7">
-                        <TextBlock Text="Discover Windows software"
+                        <TextBlock Text="{StaticResource UiDiscoverWindowssoftware}"
                                    Style="{StaticResource TitleTextBlockStyle}"
                                    AutomationProperties.HeadingLevel="Level1" TextWrapping="Wrap" />
-                        <TextBlock Text="Browse categories or search the WinGet community source."
+                        <TextBlock Text="{StaticResource UiBrowsecategoriesorsearchtheWinGetcommunitysource}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                    TextWrapping="Wrap" />
                         <TextBox x:Name="SearchBox" Margin="0,5,0,0"
-                                 PlaceholderText="Name, alias, publisher, or WinGet ID"
-                                 AutomationProperties.Name="Search software" TextChanged="SearchBox_TextChanged" />
+                                 PlaceholderText="{StaticResource UiNamealiaspublisherorWinGetID}"
+                                 AutomationProperties.Name="{StaticResource UiSearchsoftware}" TextChanged="SearchBox_TextChanged" />
                     </StackPanel>
                 </Border>
 
@@ -130,30 +137,30 @@
                                    AutomationProperties.LiveSetting="Polite"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         <ComboBox x:Name="SubcategoryPicker" Margin="0,5,0,0" MaxWidth="310"
-                                  AutomationProperties.Name="Subcategory" HorizontalAlignment="Left"
+                                  AutomationProperties.Name="{StaticResource UiSubcategory}" HorizontalAlignment="Left"
                                   Visibility="Collapsed" SelectionChanged="SubcategoryPicker_SelectionChanged">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate x:DataType="local:CatalogSubcategory">
-                                    <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{x:Bind DisplayName}" TextTrimming="CharacterEllipsis" />
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <ProgressRing x:Name="RefreshProgress" Visibility="Collapsed" Width="18" Height="18"
-                                      AutomationProperties.Name="Refresh catalogue" />
+                                      AutomationProperties.Name="{StaticResource UiRefreshcatalogue}" />
                         <Button x:Name="RefreshButton" Click="RefreshButton_Click" IsEnabled="False"
-                                ToolTipService.ToolTip="Refreshes at startup, every hour, or with this button">
+                                ToolTipService.ToolTip="{StaticResource UiRefreshesatstartupeveryhourorwiththisbutton}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <SymbolIcon Symbol="Refresh" />
-                                <TextBlock Text="Refresh" />
+                                <TextBlock Text="{StaticResource UiRefresh}" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
                 </Grid>
 
                 <Grid Grid.Row="2">
-                    <GridView x:Name="SoftwareGrid" AutomationProperties.Name="Software grid" Visibility="Collapsed"
+                    <GridView x:Name="SoftwareGrid" AutomationProperties.Name="{StaticResource UiSoftwaregrid}" Visibility="Collapsed"
                               IsItemClickEnabled="True" SelectionMode="None" ItemClick="SoftwareGrid_ItemClick"
                               ContainerContentChanging="SoftwareGrid_ContainerContentChanging"
                               SizeChanged="SoftwareGrid_SizeChanged" ItemTemplate="{StaticResource SoftwareCardTemplate}">
@@ -180,9 +187,9 @@
                                 HorizontalAlignment="Center" Spacing="8" MaxWidth="360" Margin="12">
                         <FontIcon Glyph="&#xE721;" FontSize="25"
                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="No software found" TextAlignment="Center" TextWrapping="Wrap"
+                        <TextBlock Text="{StaticResource UiNosoftwarefound}" TextAlignment="Center" TextWrapping="Wrap"
                                    Style="{StaticResource SubtitleTextBlockStyle}" />
-                        <TextBlock Text="Try another search or category."
+                        <TextBlock Text="{StaticResource UiTryanothersearchorcategory}"
                                    TextAlignment="Center" TextWrapping="Wrap"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
@@ -190,7 +197,7 @@
 
                 <TextBlock x:Name="CatalogScope" Grid.Row="3" Style="{StaticResource CaptionTextBlockStyle}"
                            AutomationProperties.LiveSetting="Polite"
-                           ToolTipService.ToolTip="Classification uses tags and names provided by WinGet. Packages without an identifiable category are under Other software."
+                           ToolTipService.ToolTip="{StaticResource UiClassificationusestagsandnamesprovidedbyWinGetPackageswithoutanidentifiablecategoryareunderOthersoftware}"
                            TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </Grid>
         </NavigationView>
@@ -202,20 +209,20 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <StackPanel Spacing="6">
-                <TextBlock Text="Installed software" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock Text="{StaticResource UiInstalledsoftware}" Style="{StaticResource TitleTextBlockStyle}" />
                 <TextBlock x:Name="InstalledStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                <TextBlock Text="Software recognized by WinGet and Microsoft Store sources."
+                <TextBlock Text="{StaticResource UiSoftwarerecognizedbyWinGetandMicrosoftStoresources}"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="InstalledSearch" Width="260" PlaceholderText="Search software"
+                <TextBox x:Name="InstalledSearch" Width="260" PlaceholderText="{StaticResource UiSearchsoftware}"
                          TextChanged="InstalledSearch_TextChanged" />
-                <CheckBox x:Name="UpdatesOnly" Content="Updates available"
+                <CheckBox x:Name="UpdatesOnly" Content="{StaticResource UiUpdatesavailable}"
                           Checked="InstalledFilter_Changed" Unchecked="InstalledFilter_Changed" />
-                <Button x:Name="InstalledRefresh" Content="Refresh" Click="InstalledRefresh_Click" />
+                <Button x:Name="InstalledRefresh" Content="{StaticResource UiRefresh}" Click="InstalledRefresh_Click" />
             </StackPanel>
             <ListView x:Name="InstalledList" Grid.Row="2" IsItemClickEnabled="True" SelectionMode="None"
-                      ItemClick="InstalledList_ItemClick" AutomationProperties.Name="Installed software">
+                      ItemClick="InstalledList_ItemClick" AutomationProperties.Name="{StaticResource UiInstalledsoftware}">
                 <ListView.ItemTemplate>
                     <DataTemplate x:DataType="local:InstalledSoftware">
                         <Grid Padding="8" ColumnSpacing="16">
@@ -233,8 +240,8 @@
             </ListView>
         </Grid>
 
-        <ContentDialog x:Name="InstalledDialog" Title="Installed software" CloseButtonText="Close"
-                       PrimaryButtonText="Update with WinGet" DefaultButton="Close"
+        <ContentDialog x:Name="InstalledDialog" Title="{StaticResource UiInstalledsoftware}" CloseButtonText="{StaticResource UiClose}"
+                       PrimaryButtonText="{StaticResource UiUpdatewithWinGet}" DefaultButton="Close"
                        PrimaryButtonClick="InstalledDialog_UpgradeClick">
             <StackPanel Spacing="8">
                 <TextBlock x:Name="InstalledDetailName" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
@@ -244,9 +251,9 @@
                 <InfoBar x:Name="InstalledDetailStatus" IsClosable="False">
                     <InfoBar.Content>
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button x:Name="InstalledCheckVersion" Content="Check again" Click="InstalledRefresh_Click"
+                            <Button x:Name="InstalledCheckVersion" Content="{StaticResource UiCheckagain}" Click="InstalledRefresh_Click"
                                     Visibility="Collapsed" />
-                            <Button x:Name="InstalledForceClose" Content="Force close and update"
+                            <Button x:Name="InstalledForceClose" Content="{StaticResource UiForcecloseandupdate}"
                                     Click="InstalledForceClose_Click" Visibility="Collapsed" />
                         </StackPanel>
                     </InfoBar.Content>
@@ -254,7 +261,7 @@
             </StackPanel>
         </ContentDialog>
 
-        <ContentDialog x:Name="FamilyDialog" CloseButtonText="Close" DefaultButton="Close">
+        <ContentDialog x:Name="FamilyDialog" CloseButtonText="{StaticResource UiClose}" DefaultButton="Close">
             <Grid RowSpacing="8">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -267,13 +274,13 @@
                     <TextBlock x:Name="FamilyMatchingPackage" Style="{StaticResource CaptionTextBlockStyle}"
                                Foreground="{ThemeResource CatalogGlyphForegroundBrush}" TextWrapping="Wrap"
                                Visibility="Collapsed" />
-                    <TextBox x:Name="FamilySearchBox" PlaceholderText="Search packages"
-                             AutomationProperties.Name="Search packages"
+                    <TextBox x:Name="FamilySearchBox" PlaceholderText="{StaticResource UiSearchpackages}"
+                             AutomationProperties.Name="{StaticResource UiSearchpackages}"
                              TextChanged="FamilySearchBox_TextChanged" />
                 </StackPanel>
 
                 <ListView x:Name="FamilyPackages" Grid.Row="1" Height="320"
-                          AutomationProperties.Name="WinGet packages" SelectionMode="None"
+                          AutomationProperties.Name="{StaticResource UiWinGetpackages}" SelectionMode="None"
                           IsItemClickEnabled="True" ItemClick="FamilyPackages_ItemClick">
                     <ListView.ItemContainerStyle>
                         <Style TargetType="ListViewItem">
@@ -304,8 +311,8 @@
             </Grid>
         </ContentDialog>
 
-        <ContentDialog x:Name="SoftwareDialog" PrimaryButtonText="Install with WinGet"
-                       CloseButtonText="Close" DefaultButton="Close"
+        <ContentDialog x:Name="SoftwareDialog" PrimaryButtonText="{StaticResource UiInstallwithWinGet}"
+                       CloseButtonText="{StaticResource UiClose}" DefaultButton="Close"
                        PrimaryButtonClick="SoftwareDialog_InstallClick">
             <ScrollViewer MaxHeight="480" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Spacing="14">
@@ -322,75 +329,75 @@
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
 
-                <InfoBar x:Name="DetailWinGetSetup" Severity="Warning" IsClosable="False" Title="WinGet unavailable">
+                <InfoBar x:Name="DetailWinGetSetup" Severity="Warning" IsClosable="False" Title="{StaticResource UiWinGetunavailable}">
                     <InfoBar.Content>
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button x:Name="DetailOpenAppInstaller" Content="Open App Installer" Click="OpenAppInstaller_Click" />
-                            <Button x:Name="DetailCheckWinGet" Content="Check again" Click="CheckWinGet_Click" />
+                            <Button x:Name="DetailOpenAppInstaller" Content="{StaticResource UiOpenAppInstaller}" Click="OpenAppInstaller_Click" />
+                            <Button x:Name="DetailCheckWinGet" Content="{StaticResource UiCheckagain}" Click="CheckWinGet_Click" />
                         </StackPanel>
                     </InfoBar.Content>
                 </InfoBar>
 
                 <StackPanel Spacing="2">
-                    <TextBlock Text="Publisher" FontWeight="SemiBold" />
+                    <TextBlock Text="{StaticResource UiPublisher}" FontWeight="SemiBold" />
                     <TextBlock x:Name="DetailPublisher" TextWrapping="Wrap" />
                 </StackPanel>
 
                 <StackPanel Spacing="2">
-                    <TextBlock Text="WinGet ID" FontWeight="SemiBold" />
+                    <TextBlock Text="{StaticResource UiWinGetID}" FontWeight="SemiBold" />
                     <TextBlock x:Name="DetailId" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
                 </StackPanel>
 
                 <TextBlock x:Name="DetailDescription" TextWrapping="Wrap" />
 
                 <StackPanel Spacing="6">
-                    <TextBlock Text="PowerShell command" FontWeight="SemiBold" />
+                    <TextBlock Text="{StaticResource UiPowerShellcommand}" FontWeight="SemiBold" />
                     <Border Padding="10,8" CornerRadius="6"
                             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                         <TextBlock x:Name="DetailCommand" FontFamily="Consolas"
                                    TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                     </Border>
-                    <Button x:Name="CopyCommandButton" Content="Copy command" Click="CopyCommand_Click" />
+                    <Button x:Name="CopyCommandButton" Content="{StaticResource UiCopycommand}" Click="CopyCommand_Click" />
                 </StackPanel>
 
                 <InfoBar x:Name="DetailStatus" IsClosable="False" />
-                <Expander x:Name="CategoryReportExpander" Header="Report an incorrect category" HorizontalAlignment="Stretch">
+                <Expander x:Name="CategoryReportExpander" Header="{StaticResource UiReportanincorrectcategory}" HorizontalAlignment="Stretch">
                     <StackPanel Spacing="8" Padding="0,8,0,0">
-                        <TextBlock Text="Suggest a category and save or copy the report. Reports are not sent automatically."
+                        <TextBlock Text="{StaticResource UiSuggestacategoryandsaveorcopythereportReportsarenotsentautomatically}"
                                    TextWrapping="Wrap" />
-                        <ComboBox x:Name="CategoryReportSuggestion" Header="Suggested category"
-                                  DisplayMemberPath="Name" HorizontalAlignment="Stretch" />
-                        <TextBox x:Name="CategoryReportComment" Header="Details (optional)" AcceptsReturn="True"
+                        <ComboBox x:Name="CategoryReportSuggestion" Header="{StaticResource UiSuggestedcategory}"
+                                  DisplayMemberPath="DisplayName" HorizontalAlignment="Stretch" />
+                        <TextBox x:Name="CategoryReportComment" Header="{StaticResource UiDetailsoptional}" AcceptsReturn="True"
                                  TextWrapping="Wrap" MaxLength="1000" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Content="Save report" Click="CategoryReport_SaveClick" />
-                            <Button Content="Copy report" Click="CategoryReport_CopyClick" />
+                            <Button Content="{StaticResource UiSavereport}" Click="CategoryReport_SaveClick" />
+                            <Button Content="{StaticResource UiCopyreport}" Click="CategoryReport_CopyClick" />
                         </StackPanel>
-                        <Button Content="Open reports folder" Click="CategoryReport_OpenFolderClick" />
+                        <Button Content="{StaticResource UiOpenreportsfolder}" Click="CategoryReport_OpenFolderClick" />
                         <TextBlock x:Name="CategoryReportFeedback" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                     </StackPanel>
                 </Expander>
-                <Button x:Name="ReportFailureButton" Content="Prepare a GitHub report"
+                <Button x:Name="ReportFailureButton" Content="{StaticResource UiPrepareaGitHubreport}"
                         Visibility="Collapsed" Click="ReportFailure_Click" />
             </StackPanel>
             </ScrollViewer>
         </ContentDialog>
 
-        <ContentDialog x:Name="ReportDialog" Title="WinGet report"
-                       PrimaryButtonText="Copy and open GitHub"
-                       CloseButtonText="Back to details" DefaultButton="Close"
+        <ContentDialog x:Name="ReportDialog" Title="{StaticResource UiWinGetreport}"
+                       PrimaryButtonText="{StaticResource UiCopyandopenGitHub}"
+                       CloseButtonText="{StaticResource UiBacktodetails}" DefaultButton="Close"
                        PrimaryButtonClick="ReportDialog_OpenGitHub">
             <StackPanel Spacing="12">
-                <TextBlock Text="Review the draft, then paste the fields into the GitHub form before submitting."
+                <TextBlock Text="{StaticResource UiReviewthedraftthenpastethefieldsintotheGitHubformbeforesubmitting}"
                            TextWrapping="Wrap" />
                 <TextBlock x:Name="ReportTitle" FontWeight="SemiBold" TextWrapping="Wrap" />
-                <ComboBox x:Name="ReportFieldPicker" Header="Form field" HorizontalAlignment="Stretch"
+                <ComboBox x:Name="ReportFieldPicker" Header="{StaticResource UiFormfield}" HorizontalAlignment="Stretch"
                           SelectionChanged="ReportFieldPicker_SelectionChanged" />
-                <TextBox x:Name="ReportFieldValue" AutomationProperties.Name="Selected field text"
+                <TextBox x:Name="ReportFieldValue" AutomationProperties.Name="{StaticResource UiSelectedfieldtext}"
                          IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="90" MaxHeight="170"
                          ScrollViewer.VerticalScrollBarVisibility="Auto" />
-                <Button Content="Copy this field" Click="ReportField_CopyClick" />
+                <Button Content="{StaticResource UiCopythisfield}" Click="ReportField_CopyClick" />
                 <TextBlock x:Name="ReportFeedback" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
             </StackPanel>
         </ContentDialog>

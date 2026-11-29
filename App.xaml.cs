@@ -24,6 +24,8 @@ namespace WinGetCatalogue
     {
         private Window? _window;
 
+        internal void ReloadCatalogue() => (_window as MainWindow)?.ShowCatalogue();
+
         /// <summary>
         /// Initializes the singleton application object.  This is the first line of authored code
         /// executed, and as such is the logical equivalent of main() or WinMain().
@@ -39,6 +41,7 @@ namespace WinGetCatalogue
         /// <param name="args">Details about the launch request and process.</param>
         protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
+            AppLanguage.ApplyResources(Resources);
             _window = new MainWindow();
             _window.Activate();
         }

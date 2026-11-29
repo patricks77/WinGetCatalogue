@@ -33,6 +33,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Data\fiches-fr.json" LogicalName="WinGetCatalogue.Data.fiches-fr.json" />
+    <EmbeddedResource Include="Data\ui-fr.json" LogicalName="WinGetCatalogue.Data.ui-fr.json" />
     <EmbeddedResource Include="Data\classifications-reviewed.json" LogicalName="WinGetCatalogue.Data.classifications-reviewed.json" />
     <EmbeddedResource Include="Data\classifications-proposed.json" LogicalName="WinGetCatalogue.Data.classifications-proposed.json" />
   </ItemGroup>

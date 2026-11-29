@@ -14,8 +14,8 @@ public sealed record CatalogEntry(string Id, string Name, string? Publisher, str
 
     [JsonIgnore]
     public string Classification => Subcategory == "autres"
-        ? CategoryInfo.Name
-        : $"{CategoryInfo.Name} · {CatalogSubcategory.Find(Category, Subcategory).Name}";
+        ? CategoryInfo.DisplayName
+        : $"{CategoryInfo.DisplayName} · {CatalogSubcategory.Find(Category, Subcategory).DisplayName}";
 
     public override string ToString() => Name;
 }
@@ -172,4 +172,5 @@ internal sealed record CatalogClassificationSnapshots(
 [JsonSerializable(typeof(SoftwareCatalog))]
 [JsonSerializable(typeof(CatalogOverrides))]
 [JsonSerializable(typeof(CatalogClassification[]))]
+[JsonSerializable(typeof(Dictionary<string, string>))]
 internal sealed partial class CatalogJsonContext : JsonSerializerContext;

@@ -3,6 +3,8 @@ namespace WinGetCatalogue;
 
 public sealed record CatalogSubcategory(string Key, string Name)
 {
+    public string DisplayName => AppLanguage.Text(Name);
+
     internal static readonly CatalogSubcategory All = new("", "All subcategories");
     internal static readonly CatalogSubcategory Other = new("autres", "Uncategorized");
 

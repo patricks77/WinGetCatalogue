@@ -24,13 +24,19 @@ namespace WinGetCatalogue
             AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
 
             // Navigate the root frame to the main page on startup.
-            RootFrame.Navigate(typeof(MainPage));
+            ShowCatalogue();
             Activated += async (_, args) =>
             {
                 if (args.WindowActivationState != WindowActivationState.Deactivated &&
                     RootFrame.Content is MainPage page)
                     await page.OnWindowActivatedAsync();
             };
+        }
+
+        internal void ShowCatalogue()
+        {
+            RootFrame.Navigate(typeof(MainPage));
+            RootFrame.BackStack.Clear();
         }
     }
 }
