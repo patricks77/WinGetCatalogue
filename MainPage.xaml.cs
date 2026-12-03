@@ -70,8 +70,6 @@ public sealed partial class MainPage : Page
         }
 
         Loaded += MainPage_Loaded;
-        CategoryNavigation.PaneOpened += (_, _) => AdjustInstalledMargin();
-        CategoryNavigation.PaneClosed += (_, _) => AdjustInstalledMargin();
         Unloaded += (_, _) =>
         {
             _refreshTimer.Stop();
@@ -277,7 +275,6 @@ public sealed partial class MainPage : Page
         {
             CatalogView.Visibility = Visibility.Collapsed;
             InstalledView.Visibility = Visibility.Visible;
-            AdjustInstalledMargin();
             _ = RefreshInstalledAsync();
             return;
         }
@@ -294,12 +291,6 @@ public sealed partial class MainPage : Page
             SubcategoryPicker.SelectedItem = subcategories.FirstOrDefault();
             UpdateResults();
         }
-    }
-
-    private void AdjustInstalledMargin()
-    {
-        double left = CategoryNavigation.IsPaneOpen ? CategoryNavigation.OpenPaneLength + 20 : 72;
-        InstalledView.Margin = new Thickness(left, 20, 24, 20);
     }
 
     private async void InstalledRefresh_Click(object sender, RoutedEventArgs args) => await RefreshInstalledAsync();

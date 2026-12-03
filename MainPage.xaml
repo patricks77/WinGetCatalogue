@@ -101,144 +101,146 @@
                         OpenPaneLength="256"
                         PaneDisplayMode="Auto"
                         SelectionChanged="CategoryNavigation_SelectionChanged">
-            <Grid x:Name="CatalogView" MaxWidth="1320" Padding="24,16,24,12" RowSpacing="14">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+            <Grid>
+                <Grid x:Name="CatalogView" MaxWidth="1320" Padding="24,16,24,12" RowSpacing="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-                <Border Background="{ThemeResource CatalogHeroBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1" CornerRadius="12" Padding="22,16">
-                    <StackPanel Spacing="7">
-                        <TextBlock Text="{StaticResource UiDiscoverWindowssoftware}"
-                                   Style="{StaticResource TitleTextBlockStyle}"
-                                   AutomationProperties.HeadingLevel="Level1" TextWrapping="Wrap" />
-                        <TextBlock Text="{StaticResource UiBrowsecategoriesorsearchtheWinGetcommunitysource}"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   TextWrapping="Wrap" />
-                        <TextBox x:Name="SearchBox" Margin="0,5,0,0"
-                                 PlaceholderText="{StaticResource UiNamealiaspublisherorWinGetID}"
-                                 AutomationProperties.Name="{StaticResource UiSearchsoftware}" TextChanged="SearchBox_TextChanged" />
-                    </StackPanel>
-                </Border>
+                    <Border Background="{ThemeResource CatalogHeroBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="22,16">
+                        <StackPanel Spacing="7">
+                            <TextBlock Text="{StaticResource UiDiscoverWindowssoftware}"
+                                       Style="{StaticResource TitleTextBlockStyle}"
+                                       AutomationProperties.HeadingLevel="Level1" TextWrapping="Wrap" />
+                            <TextBlock Text="{StaticResource UiBrowsecategoriesorsearchtheWinGetcommunitysource}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                            <TextBox x:Name="SearchBox" Margin="0,5,0,0"
+                                     PlaceholderText="{StaticResource UiNamealiaspublisherorWinGetID}"
+                                     AutomationProperties.Name="{StaticResource UiSearchsoftware}" TextChanged="SearchBox_TextChanged" />
+                        </StackPanel>
+                    </Border>
 
-                <Grid Grid.Row="1" ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="3">
-                        <TextBlock x:Name="CategoryHeading" Style="{StaticResource SubtitleTextBlockStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" TextWrapping="Wrap" />
-                        <TextBlock x:Name="ResultCount" Style="{StaticResource CaptionTextBlockStyle}"
-                                   AutomationProperties.LiveSetting="Polite"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <ComboBox x:Name="SubcategoryPicker" Margin="0,5,0,0" MaxWidth="310"
-                                  AutomationProperties.Name="{StaticResource UiSubcategory}" HorizontalAlignment="Left"
-                                  Visibility="Collapsed" SelectionChanged="SubcategoryPicker_SelectionChanged">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="local:CatalogSubcategory">
-                                    <TextBlock Text="{x:Bind DisplayName}" TextTrimming="CharacterEllipsis" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <ProgressRing x:Name="RefreshProgress" Visibility="Collapsed" Width="18" Height="18"
-                                      AutomationProperties.Name="{StaticResource UiRefreshcatalogue}" />
-                        <Button x:Name="RefreshButton" Click="RefreshButton_Click" IsEnabled="False"
-                                ToolTipService.ToolTip="{StaticResource UiRefreshesatstartupeveryhourorwiththisbutton}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <SymbolIcon Symbol="Refresh" />
-                                <TextBlock Text="{StaticResource UiRefresh}" />
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
+                    <Grid Grid.Row="1" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="3">
+                            <TextBlock x:Name="CategoryHeading" Style="{StaticResource SubtitleTextBlockStyle}"
+                                       AutomationProperties.HeadingLevel="Level2" TextWrapping="Wrap" />
+                            <TextBlock x:Name="ResultCount" Style="{StaticResource CaptionTextBlockStyle}"
+                                       AutomationProperties.LiveSetting="Polite"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <ComboBox x:Name="SubcategoryPicker" Margin="0,5,0,0" MaxWidth="310"
+                                      AutomationProperties.Name="{StaticResource UiSubcategory}" HorizontalAlignment="Left"
+                                      Visibility="Collapsed" SelectionChanged="SubcategoryPicker_SelectionChanged">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="local:CatalogSubcategory">
+                                        <TextBlock Text="{x:Bind DisplayName}" TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <ProgressRing x:Name="RefreshProgress" Visibility="Collapsed" Width="18" Height="18"
+                                          AutomationProperties.Name="{StaticResource UiRefreshcatalogue}" />
+                            <Button x:Name="RefreshButton" Click="RefreshButton_Click" IsEnabled="False"
+                                    ToolTipService.ToolTip="{StaticResource UiRefreshesatstartupeveryhourorwiththisbutton}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <SymbolIcon Symbol="Refresh" />
+                                    <TextBlock Text="{StaticResource UiRefresh}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="2">
+                        <GridView x:Name="SoftwareGrid" AutomationProperties.Name="{StaticResource UiSoftwaregrid}" Visibility="Collapsed"
+                                  IsItemClickEnabled="True" SelectionMode="None" ItemClick="SoftwareGrid_ItemClick"
+                                  ContainerContentChanging="SoftwareGrid_ContainerContentChanging"
+                                  SizeChanged="SoftwareGrid_SizeChanged" ItemTemplate="{StaticResource SoftwareCardTemplate}">
+                            <GridView.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <ItemsWrapGrid Orientation="Horizontal" ItemWidth="234" ItemHeight="174" />
+                                </ItemsPanelTemplate>
+                            </GridView.ItemsPanel>
+                            <GridView.ItemContainerStyle>
+                                <Style TargetType="GridViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="Margin" Value="0,0,10,10" />
+                                    <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                                    <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                                    <Setter Property="BorderThickness" Value="1" />
+                                    <Setter Property="CornerRadius" Value="10" />
+                                </Style>
+                            </GridView.ItemContainerStyle>
+                        </GridView>
+
+                        <StackPanel x:Name="EmptyState" Visibility="Collapsed" VerticalAlignment="Center"
+                                    HorizontalAlignment="Center" Spacing="8" MaxWidth="360" Margin="12">
+                            <FontIcon Glyph="&#xE721;" FontSize="25"
+                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Text="{StaticResource UiNosoftwarefound}" TextAlignment="Center" TextWrapping="Wrap"
+                                       Style="{StaticResource SubtitleTextBlockStyle}" />
+                            <TextBlock Text="{StaticResource UiTryanothersearchorcategory}"
+                                       TextAlignment="Center" TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock x:Name="CatalogScope" Grid.Row="3" Style="{StaticResource CaptionTextBlockStyle}"
+                               AutomationProperties.LiveSetting="Polite"
+                               ToolTipService.ToolTip="{StaticResource UiClassificationusestagsandnamesprovidedbyWinGetPackageswithoutanidentifiablecategoryareunderOthersoftware}"
+                               TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </Grid>
 
-                <Grid Grid.Row="2">
-                    <GridView x:Name="SoftwareGrid" AutomationProperties.Name="{StaticResource UiSoftwaregrid}" Visibility="Collapsed"
-                              IsItemClickEnabled="True" SelectionMode="None" ItemClick="SoftwareGrid_ItemClick"
-                              ContainerContentChanging="SoftwareGrid_ContainerContentChanging"
-                              SizeChanged="SoftwareGrid_SizeChanged" ItemTemplate="{StaticResource SoftwareCardTemplate}">
-                        <GridView.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <ItemsWrapGrid Orientation="Horizontal" ItemWidth="234" ItemHeight="174" />
-                            </ItemsPanelTemplate>
-                        </GridView.ItemsPanel>
-                        <GridView.ItemContainerStyle>
-                            <Style TargetType="GridViewItem">
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                <Setter Property="VerticalContentAlignment" Value="Stretch" />
-                                <Setter Property="Padding" Value="0" />
-                                <Setter Property="Margin" Value="0,0,10,10" />
-                                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
-                                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
-                                <Setter Property="BorderThickness" Value="1" />
-                                <Setter Property="CornerRadius" Value="10" />
-                            </Style>
-                        </GridView.ItemContainerStyle>
-                    </GridView>
-
-                    <StackPanel x:Name="EmptyState" Visibility="Collapsed" VerticalAlignment="Center"
-                                HorizontalAlignment="Center" Spacing="8" MaxWidth="360" Margin="12">
-                        <FontIcon Glyph="&#xE721;" FontSize="25"
-                                  Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="{StaticResource UiNosoftwarefound}" TextAlignment="Center" TextWrapping="Wrap"
-                                   Style="{StaticResource SubtitleTextBlockStyle}" />
-                        <TextBlock Text="{StaticResource UiTryanothersearchorcategory}"
-                                   TextAlignment="Center" TextWrapping="Wrap"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Grid x:Name="InstalledView" Visibility="Collapsed" Padding="24,20,24,20" RowSpacing="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="{StaticResource UiInstalledsoftware}" Style="{StaticResource TitleTextBlockStyle}" />
+                        <TextBlock x:Name="InstalledStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock Text="{StaticResource UiSoftwarerecognizedbyWinGetandMicrosoftStoresources}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                     </StackPanel>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                        <TextBox x:Name="InstalledSearch" Width="260" PlaceholderText="{StaticResource UiSearchsoftware}"
+                                 TextChanged="InstalledSearch_TextChanged" />
+                        <CheckBox x:Name="UpdatesOnly" Content="{StaticResource UiUpdatesavailable}"
+                                  Checked="InstalledFilter_Changed" Unchecked="InstalledFilter_Changed" />
+                        <Button x:Name="InstalledRefresh" Content="{StaticResource UiRefresh}" Click="InstalledRefresh_Click" />
+                    </StackPanel>
+                    <ListView x:Name="InstalledList" Grid.Row="2" IsItemClickEnabled="True" SelectionMode="None"
+                              ItemClick="InstalledList_ItemClick" AutomationProperties.Name="{StaticResource UiInstalledsoftware}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="local:InstalledSoftware">
+                                <Grid Padding="8" ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="3">
+                                        <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{x:Bind Id}" Style="{StaticResource CaptionTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{x:Bind InstalledLabel}" Style="{StaticResource CaptionTextBlockStyle}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{x:Bind UpdateLabel}" VerticalAlignment="Center"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
                 </Grid>
-
-                <TextBlock x:Name="CatalogScope" Grid.Row="3" Style="{StaticResource CaptionTextBlockStyle}"
-                           AutomationProperties.LiveSetting="Polite"
-                           ToolTipService.ToolTip="{StaticResource UiClassificationusestagsandnamesprovidedbyWinGetPackageswithoutanidentifiablecategoryareunderOthersoftware}"
-                           TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </Grid>
         </NavigationView>
-
-        <Grid x:Name="InstalledView" Grid.Row="1" Visibility="Collapsed" Margin="250,20,24,20" RowSpacing="12">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-            <StackPanel Spacing="6">
-                <TextBlock Text="{StaticResource UiInstalledsoftware}" Style="{StaticResource TitleTextBlockStyle}" />
-                <TextBlock x:Name="InstalledStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                <TextBlock Text="{StaticResource UiSoftwarerecognizedbyWinGetandMicrosoftStoresources}"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
-            </StackPanel>
-            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="InstalledSearch" Width="260" PlaceholderText="{StaticResource UiSearchsoftware}"
-                         TextChanged="InstalledSearch_TextChanged" />
-                <CheckBox x:Name="UpdatesOnly" Content="{StaticResource UiUpdatesavailable}"
-                          Checked="InstalledFilter_Changed" Unchecked="InstalledFilter_Changed" />
-                <Button x:Name="InstalledRefresh" Content="{StaticResource UiRefresh}" Click="InstalledRefresh_Click" />
-            </StackPanel>
-            <ListView x:Name="InstalledList" Grid.Row="2" IsItemClickEnabled="True" SelectionMode="None"
-                      ItemClick="InstalledList_ItemClick" AutomationProperties.Name="{StaticResource UiInstalledsoftware}">
-                <ListView.ItemTemplate>
-                    <DataTemplate x:DataType="local:InstalledSoftware">
-                        <Grid Padding="8" ColumnSpacing="16">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <StackPanel Spacing="3">
-                                <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{x:Bind Id}" Style="{StaticResource CaptionTextBlockStyle}" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{x:Bind InstalledLabel}" Style="{StaticResource CaptionTextBlockStyle}" />
-                            </StackPanel>
-                            <TextBlock Grid.Column="1" Text="{x:Bind UpdateLabel}" VerticalAlignment="Center"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </Grid>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
-        </Grid>
 
         <ContentDialog x:Name="InstalledDialog" Title="{StaticResource UiInstalledsoftware}" CloseButtonText="{StaticResource UiClose}"
                        PrimaryButtonText="{StaticResource UiUpdatewithWinGet}" DefaultButton="Close"
